@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Solar Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body style="text-align:center; font-family:Arial;">
+
+<h2>Solar Monitoring Dashboard</h2>
+
+<canvas id="voltageChart"></canvas>
+<canvas id="currentChart"></canvas>
+
+<script>
+const channelID = "YOUR_CHANNEL_ID";   // change this
+
+const url = `https://api.thingspeak.com/channels/${channelID}/feeds.json?results=50`;
+
+async function loadData() {
+  const res = await fetch(url);
+  const data = await res.json();
+
+  let time = [];
+  let voltage = [];
+  let current = [];
+
+  data.feeds.forEach(feed => {
+    time.push(new Date(feed.created_at).toLocaleTimeString());
+    voltage.push(feed.field1);
+    current.push(feed.field2);
+  });
+
+  new Chart(document.getElementById("voltageChart"), {
+    type: 'line',
+    data: {
+      labels: time,
+      datasets: [{ label: 'Voltage', data: voltage }]
+    }
+  });
+
+  new Chart(document.getElementById("currentChart"), {
+    type: 'line',
+    data: {
+      labels: time,
+      datasets: [{ label: 'Current', data: current }]
+    }
+  });
+}
+
+loadData();
+setInterval(loadData, 10000);
+</script>
+
+</body>
+</html>
