@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Solar AI Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    body {
+      background: #0f172a;
+      color: white;
+      font-family: Arial;
+      text-align: center;
+    }
+    .card {
+      display: inline-block;
+      padding: 20px;
+      margin: 10px;
+      border-radius: 10px;
+      background: #1e293b;
+      width: 150px;
+    }
+    canvas {
+      background: white;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h2>⚡ Solar Monitoring Dashboard</h2>
+
+<div class="card">Voltage<br><h3 id="v">--</h3></div>
+<div class="card">Current<br><h3 id="i">--</h3></div>
+<div class="card">Temp<br><h3 id="t">--</h3></div>
+
+<canvas id="voltageChart"></canvas>
+<canvas id="currentChart"></canvas>
+
+<script>
+const channelID = "YOUR_CHANNEL_ID";  // <-- replace this
+
+async function loadData() {
+  const res = await fetch(`https://api.thingspeak.com/channels/${channelID}/feeds.json?results=50`);
+  const data = await res.json();
+
+  let feeds = data.feeds;
+
+  let time = [], voltage = [], current = [];
+
+  feeds.forEach(f => {
+    time.push(new Date(f.created_at).toLocaleTimeString());
+    voltage.push(f.field1);
+    current.push(f.field2);
+  });
+
+  let last = feeds[feeds.length - 1];
+
+  document.getElementById("v").innerText = last.field1 + " V";
+  document.getElementById("i").innerText = last.field2 + " A";
+  document.getElementById("t").innerText = last.field3 + " °C";
+
+  new Chart(document.getElementById("voltageChart"), {
+    type: 'line',
+    data: {
+      labels: time,
+      datasets: [{ label: 'Voltage', data: voltage }]
+    }
+  });
+
+  new Chart(document.getElementById("currentChart"), {
+    type: 'line',
+    data: {
+      labels: time,
+      datasets: [{ label: 'Current', data: current }]
+    }
+  });
+}
+
+loadData();
+setInterval(loadData, 10000);
+</script>
+
+</body>
+</html>
